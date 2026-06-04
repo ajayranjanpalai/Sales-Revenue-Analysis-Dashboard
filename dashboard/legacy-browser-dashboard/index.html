@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive sales and revenue analysis dashboard">
+  <title>Salescope | Revenue Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Salescope dashboard">
+      <span class="brand-mark">S</span>
+      <span>Salescope</span>
+    </a>
+    <nav class="nav-list" aria-label="Main navigation">
+      <a class="nav-item active" href="#overview"><span>⌁</span> Overview</a>
+      <a class="nav-item" href="#trends"><span>↗</span> Trends</a>
+      <a class="nav-item" href="#products"><span>◇</span> Products</a>
+      <a class="nav-item" href="#transactions"><span>▤</span> Transactions</a>
+    </nav>
+    <div class="sidebar-note">
+      <span class="pulse"></span>
+      <div><strong id="recordCountSide">0 records</strong><small>Dataset ready</small></div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Revenue intelligence</p>
+        <h1>Sales overview</h1>
+      </div>
+      <div class="header-actions">
+        <button class="button ghost" id="resetButton">Reset data</button>
+        <label class="button primary" for="fileInput">
+          <span>＋</span> Import data
+          <input id="fileInput" type="file" accept=".csv,.xlsx,.xls,.db,.sqlite,.sqlite3" hidden>
+        </label>
+      </div>
+    </header>
+
+    <section class="filter-bar" aria-label="Dashboard filters">
+      <label>
+        <span>Date range</span>
+        <select id="dateFilter">
+          <option value="all">All time</option>
+          <option value="30">Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="180">Last 6 months</option>
+          <option value="365" selected>Last 12 months</option>
+        </select>
+      </label>
+      <label>
+        <span>Region</span>
+        <select id="regionFilter"><option value="all">All regions</option></select>
+      </label>
+      <label>
+        <span>Category</span>
+        <select id="categoryFilter"><option value="all">All categories</option></select>
+      </label>
+      <label class="search-field">
+        <span>Search products</span>
+        <input id="searchFilter" type="search" placeholder="Type a product name...">
+      </label>
+      <button class="icon-button" id="clearFilters" title="Clear filters" aria-label="Clear filters">↻</button>
+    </section>
+
+    <section class="kpi-grid" id="overview">
+      <article class="kpi-card accent-card">
+        <div class="kpi-top"><span>Total revenue</span><span class="kpi-icon">↗</span></div>
+        <strong id="totalRevenue">$0</strong>
+        <p id="revenueChange">Based on selected period</p>
+        <div class="sparkline" id="revenueSpark"></div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top"><span>Total orders</span><span class="kpi-icon blue">▤</span></div>
+        <strong id="totalOrders">0</strong>
+        <p id="ordersChange">Across all channels</p>
+        <div class="mini-progress"><span id="orderProgress"></span></div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top"><span>Average order value</span><span class="kpi-icon amber">$</span></div>
+        <strong id="averageOrder">$0</strong>
+        <p>Revenue per transaction</p>
+        <div class="mini-progress amber-progress"><span id="aovProgress"></span></div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top"><span>Units sold</span><span class="kpi-icon violet">◇</span></div>
+        <strong id="unitsSold">0</strong>
+        <p id="bestRegion">Top region: —</p>
+        <div class="mini-progress violet-progress"><span id="unitsProgress"></span></div>
+      </article>
+    </section>
+
+    <section class="chart-grid" id="trends">
+      <article class="panel revenue-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Performance</p><h2>Revenue trend</h2></div>
+          <div class="legend"><span></span> Monthly revenue</div>
+        </div>
+        <div id="revenueChart" class="chart" aria-label="Revenue trend chart"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Distribution</p><h2>Sales by region</h2></div>
+        </div>
+        <div class="donut-wrap">
+          <div id="regionDonut" class="donut"></div>
+          <div id="regionLegend" class="donut-legend"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="lower-grid" id="products">
+      <article class="panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Product mix</p><h2>Top-performing products</h2></div>
+          <button class="text-button" id="sortProducts">By revenue ↓</button>
+        </div>
+        <div id="productBars" class="product-bars"></div>
+      </article>
+      <article class="panel insight-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Quick read</p><h2>Business insights</h2></div>
+          <span class="live-badge">Live</span>
+        </div>
+        <div id="insights" class="insights"></div>
+      </article>
+    </section>
+
+    <section class="panel table-panel" id="transactions">
+      <div class="panel-heading">
+        <div><p class="eyebrow">Details</p><h2>Recent transactions</h2></div>
+        <button class="button ghost small" id="exportButton">Export filtered CSV</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Date</th><th>Product</th><th>Category</th><th>Region</th><th>Units</th><th>Revenue</th><th>Channel</th></tr></thead>
+          <tbody id="transactionTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
